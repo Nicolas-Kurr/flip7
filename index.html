@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLIP 7 — Push Your Luck</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --accent-gold: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 2rem 1rem;
+    }
+
+    /* Fanned Cards Hero Visual */
+    .card-fan {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 2.5rem;
+      height: 150px;
+      position: relative;
+    }
+
+    .playing-card {
+      width: 90px;
+      height: 130px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      border: 4px solid #e2e8f0;
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px;
+      font-weight: 900;
+      position: absolute;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+    }
+
+    .playing-card:hover {
+      transform: translateY(-18px) scale(1.08) !important;
+      z-index: 10;
+      box-shadow: 0 20px 30px rgba(245, 158, 11, 0.35);
+    }
+
+    .card-top { font-size: 1rem; text-align: left; }
+    .card-center { font-size: 2.4rem; text-align: center; }
+    .card-bottom { font-size: 1rem; text-align: right; transform: rotate(180deg); }
+
+    /* Card Colors & Fan Angles */
+    .c-1 { transform: rotate(-24deg) translateX(-110px) translateY(15px); color: var(--accent-blue); }
+    .c-2 { transform: rotate(-12deg) translateX(-55px) translateY(4px); color: var(--accent-green); }
+    .c-3 { transform: rotate(0deg) translateY(0px); color: var(--accent-gold); border-color: var(--accent-gold); z-index: 2; }
+    .c-4 { transform: rotate(12deg) translateX(55px) translateY(4px); color: var(--accent-red); }
+    .c-5 { transform: rotate(24deg) translateX(110px) translateY(15px); background: #0f172a; color: #f8fafc; border-color: var(--accent-blue); }
+
+    /* Title & Tagline */
+    .hero-text {
+      text-align: center;
+      max-width: 540px;
+      margin-bottom: 2.2rem;
+    }
+
+    h1 {
+      font-size: clamp(3.2rem, 8vw, 5rem);
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, #ffffff 30%, var(--accent-gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Action Buttons */
+    .cta-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 1rem 2.2rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-gold), #d97706);
+      color: #0f172a;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 25px rgba(245, 158, 11, 0.5);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #273549;
+    }
+
+    /* Rules Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      color: var(--accent-gold);
+    }
+
+    .modal ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal li strong {
+      color: #ffffff;
+    }
+
+    footer {
+      position: fixed;
+      bottom: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fanned Playing Cards -->
+  <div class="card-fan" aria-hidden="true">
+    <div class="playing-card c-1">
+      <div class="card-top">3</div>
+      <div class="card-center">3</div>
+      <div class="card-bottom">3</div>
+    </div>
+    <div class="playing-card c-2">
+      <div class="card-top">7</div>
+      <div class="card-center">7</div>
+      <div class="card-bottom">7</div>
+    </div>
+    <div class="playing-card c-3">
+      <div class="card-top">12</div>
+      <div class="card-center">12</div>
+      <div class="card-bottom">12</div>
+    </div>
+    <div class="playing-card c-4">
+      <div class="card-top">x2</div>
+      <div class="card-center">x2</div>
+      <div class="card-bottom">x2</div>
+    </div>
+    <div class="playing-card c-5">
+      <div class="card-top">❄</div>
+      <div class="card-center">❄</div>
+      <div class="card-bottom">❄</div>
+    </div>
+  </div>
+
+  <!-- Main Hero Content -->
+  <main class="hero-text">
+    <h1>FLIP 7</h1>
+    <p class="tagline">
+      Flip cards one by one to rack up points. Hit <strong>7 unique numbers</strong> for a massive bonus—or draw a duplicate and bust!
+    </p>
+  </main>
+
+  <!-- Buttons -->
+  <div class="cta-group">
+    <!-- Point href="game.html" to your real game page once created -->
+    <a href="game.html" class="btn btn-primary" id="play-btn">
+      ▶ Play Game
+    </a>
+    <button class="btn btn-secondary" id="rules-btn">
+      How to Play
+    </button>
+  </div>
+
+  <!-- Rules Popup Modal -->
+  <div class="modal-backdrop" id="rules-modal">
+    <div class="modal">
+      <h2>Quick Rules</h2>
+      <ul>
+        <li><strong>Goal:</strong> Be the first player to reach <strong>200 points</strong>.</li>
+        <li><strong>Hit or Stay:</strong> On your turn, flip a card or bank your points for the round.</li>
+        <li><strong>Don't Duplicate:</strong> If you flip a number you already have in front of you, you <strong>bust</strong> and score 0 for the round.</li>
+        <li><strong>Flip 7 Bonus:</strong> Collect 7 unique number cards to immediately end the round and score <strong>+15 bonus points</strong>.</li>
+        <li><strong>Action Cards:</strong> Watch out for <em>Freeze</em>, <em>Flip Three</em>, and <em>Second Chance</em>!</li>
+      </ul>
+      <button class="btn btn-primary" id="close-modal" style="width: 100%; justify-content: center;">
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <footer>
+    Built for GitHub Pages • Ready for Multiplayer
+  </footer>
+
+  <script>
+    const rulesBtn = document.getElementById('rules-btn');
+    const closeModal = document.getElementById('close-modal');
+    const modal = document.getElementById('rules-modal');
+    const playBtn = document.getElementById('play-btn');
+
+    rulesBtn.addEventListener('click', () => modal.classList.add('open'));
+    closeModal.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+
+    // Optional: Alert if game.html hasn't been created yet
+    playBtn.addEventListener('click', (e) => {
+      // Remove this block once you create game.html!
+      e.preventDefault();
+      alert('Ready to build game.html next! Once created, clicking this will launch the game.');
+    });
+  </script>
+</body>
+</html>
